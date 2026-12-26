@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dev Dhanadiya (devxdh)</title>
+  <meta name="description" content="Systems programming, empirical benchmarks, and developer tooling by Dev Dhanadiya (devxdh).">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #18181b;
+      --muted: #52525b;
+      --border: #e4e4e7;
+      --link: #0f4c81;
+      --card: #f8fafc;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c0d10;
+        --fg: #eceef2;
+        --muted: #a1a1aa;
+        --border: #262932;
+        --link: #7cb7ff;
+        --card: #14161c;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 3.5rem 1.25rem 4rem;
+      background: var(--bg);
+      color: var(--fg);
+      font: 17px/1.65 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 680px; margin: 0 auto; }
+    h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 0.4rem; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); margin: 0 0 2rem; font-size: 0.98rem; }
+    h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 2.25rem 0 0.85rem; }
+    .post {
+      display: block;
+      padding: 1.05rem 1.15rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+      text-decoration: none;
+      color: inherit;
+      margin-bottom: 0.85rem;
+    }
+    .post:hover { border-color: var(--link); }
+    .post strong { display: block; font-size: 1.05rem; color: var(--link); margin-bottom: 0.25rem; }
+    .post span { display: block; font-size: 0.92rem; color: var(--muted); }
+    .meta { margin-top: 0.35rem; font-size: 0.82rem; color: var(--muted); }
+    ul { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.9rem 1.4rem; }
+    a { color: var(--link); text-underline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Dev Dhanadiya</h1>
+    <p class="sub"><code>devxdh</code> · Systems programming, CLI tooling, and honest benchmarks.</p>
+
+    <h2>Writing</h2>
+    <a class="post" href="/cli-token-savers/">
+      <strong>Do CLI Token Savers Actually Lower AI Coding Agent Bills?</strong>
+      <span>Why byte cuts don't equal lower bills, what went wrong in earlier tools, and what held up across 72 paired live runs.</span>
+      <span class="meta">December 26, 2026 · ~8 min read + technical appendix</span>
+    </a>
+
+    <h2>Projects</h2>
+    <a class="post" href="https://github.com/devxdh/tokrim">
+      <strong>tokrim (tkr)</strong>
+      <span>Cross-platform Rust CLI compactor for shell-heavy coding agent workflows (gh, glab, git, cargo, pytest, kubectl, docker, curl).</span>
+    </a>
+
+    <h2>Links</h2>
+    <ul>
+      <li><a href="https://github.com/devxdh">GitHub</a></li>
+      <li><a href="https://github.com/devxdh/tokrim/issues/117">Replication protocol (#117)</a></li>
+    </ul>
+  </main>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Do CLI Token Savers Actually Lower AI Coding Agent Bills? — devxdh</title>
+  <meta name="description" content="Independent 2026 benchmarks found most CLI token compactors don't lower AI coding agent bills — and some raised costs. Here is why byte cuts don't equal lower bills, and what held up across 72 paired live runs.">
+  <meta property="og:title" content="Do CLI Token Savers Actually Lower AI Coding Agent Bills?">
+  <meta property="og:description" content="Why byte cuts don't equal lower bills, what went wrong in earlier tools, and what held up across 72 paired live runs.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://devxdh.github.io/cli-token-savers/">
+  <meta name="twitter:card" content="summary">
+  <link rel="canonical" href="https://devxdh.github.io/cli-token-savers/">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #18181b;
+      --muted: #52525b;
+      --border: #e4e4e7;
+      --card: #f8fafc;
+      --code-bg: #f4f4f5;
+      --link: #0f4c81;
+      --pos: #b91c1c;
+      --pos-soft: #d97706;
+      --neg: #0f766e;
+      --noise: #94a3b8;
+      --grid: #e4e4e7;
+      --file: #64748b;
+      --cov: #0f766e;
+      --skip: #cbd5e1;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0c0d10;
+        --fg: #eceef2;
+        --muted: #a1a1aa;
+        --border: #262932;
+        --card: #14161c;
+        --code-bg: #1a1d25;
+        --link: #7cb7ff;
+        --pos: #f87171;
+        --pos-soft: #fbbf24;
+        --neg: #2dd4bf;
+        --noise: #64748b;
+        --grid: #22252e;
+        --file: #64748b;
+        --cov: #2dd4bf;
+        --skip: #334155;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      padding: 2.25rem 1.15rem 4.5rem;
+      background: var(--bg);
+      color: var(--fg);
+      font: 16.5px/1.68 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      text-rendering: optimizeLegibility;
+    }
+    main { max-width: 740px; margin: 0 auto; }
+    .back { font-size: 0.88rem; color: var(--muted); text-decoration: none; display: inline-block; margin-bottom: 1.1rem; }
+    .back:hover { color: var(--link); }
+    header { margin-bottom: 1.75rem; }
+    h1 { font-size: clamp(1.65rem, 4vw, 2.15rem); line-height: 1.18; letter-spacing: -0.025em; margin: 0 0 0.75rem; }
+    .lede { font-size: 1.05rem; color: var(--muted); margin: 0 0 0.85rem; }
+    .byline { font-size: 0.9rem; color: var(--muted); margin: 0; }
+    .tldr {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--link);
+      border-radius: 8px;
+      padding: 1rem 1.15rem;
+      margin: 1.5rem 0;
+    }
+    h2 { font-size: 1.38rem; line-height: 1.3; letter-spacing: -0.015em; margin: 2.4rem 0 0.85rem; }
+    h3 { font-size: 1.08rem; line-height: 1.35; margin: 1.6rem 0 0.55rem; }
+    p { margin: 0.95rem 0; }
+    ul, ol { margin: 0.75rem 0 1.05rem; padding-left: 1.35rem; }
+    li { margin: 0.42rem 0; }
+    li ul { margin: 0.35rem 0 0.25rem; }
+    a { color: var(--link); text-underline-offset: 3px; }
+    a.cite { font-size: 0.8em; vertical-align: super; line-height: 0; text-decoration: none; font-weight: 500; padding-left: 1px; }
+    a.cite:hover { text-decoration: underline; }
+    hr { border: 0; border-top: 1px solid var(--border); margin: 2.2rem 0; }
+    code {
+      font: 0.88em/1.4 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: var(--code-bg);
+      padding: 0.12em 0.35em;
+      border-radius: 4px;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.95rem 1.05rem;
+      overflow-x: auto;
+      margin: 1.1rem 0;
+    }
+    pre code { background: none; padding: 0; font-size: 0.86rem; line-height: 1.5; }
+    .table-wrap { overflow-x: auto; margin: 1.2rem 0; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.45; }
+    th, td { padding: 0.58rem 0.65rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-weight: 600; background: var(--card); white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 1px solid var(--border); }
+    .chart {
+      margin: 1.4rem 0 0.7rem;
+      padding: 1rem 1.1rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card);
+    }
+    .chart-title { font-size: 0.92rem; font-weight: 600; margin: 0 0 0.75rem; }
+    .chart-title span { font-weight: 400; color: var(--muted); }
+    .chart svg { display: block; height: auto; overflow: visible; }
+    .axis-zero { stroke: var(--muted); stroke-width: 1.25; }
+    .grid line { stroke: var(--grid); stroke-width: 1; stroke-dasharray: 2 3; }
+    .row-sep { stroke: var(--border); stroke-width: 1; }
+    .tick-label text { font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; fill: var(--muted); }
+    .bar-label { font: 12.5px system-ui, -apple-system, sans-serif; fill: var(--fg); }
+    .bar-label.strong { font-weight: 600; }
+    .bar-val { font: 600 11.5px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .bar-val.pos { fill: var(--pos); }
+    .bar-val.neg { fill: var(--neg); }
+    .bar-val.muted { fill: var(--muted); font-weight: 500; }
+    .bar-pos { fill: var(--pos); }
+    .bar-pos-soft { fill: var(--pos-soft); }
+    .bar-neg { fill: var(--neg); }
+    .bar-noise { fill: var(--noise); }
+    .chart-key { font-size: 0.8rem; color: var(--muted); margin: 0.55rem 0 0; }
+    .chart-note { font-size: 0.9rem; color: var(--muted); margin: 0.55rem 0 1.4rem; padding-left: 0.8rem; border-left: 2px solid var(--border); }
+    .stacked-bar { display: flex; height: 22px; border-radius: 6px; overflow: hidden; margin: 0.4rem 0 0.85rem; }
+    .seg-file { background: var(--file); }
+    .seg-cov { background: var(--cov); }
+    .seg-skip { background: var(--skip); }
+    .stacked-legend { list-style: none; padding: 0; margin: 0; font-size: 0.88rem; }
+    .stacked-legend li { display: flex; align-items: center; gap: 0.5rem; margin: 0.3rem 0; flex-wrap: wrap; }
+    .stacked-legend strong { margin-left: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.84rem; }
+    .dot { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex: 0 0 10px; }
+    .dot-file { background: var(--file); }
+    .dot-cov { background: var(--cov); }
+    .dot-skip { background: var(--skip); }
+    footer { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--border); font-size: 0.88rem; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem; }
+    @media (max-width: 560px) {
+      body { font-size: 16px; padding: 1.5rem 0.95rem 3.5rem; }
+      .chart { padding: 0.85rem 0.75rem 0.7rem; }
+      .chart svg { min-width: 560px; }
+      .chart:not(.surface-chart) { overflow-x: auto; }
+      .stacked-legend strong { margin-left: 0; width: 100%; padding-left: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+<header><a class="back" href="/">← devxdh</a><h1>Do CLI Token Savers Actually Lower AI Coding Agent Bills?</h1>
+<p class="lede"><em>Independent 2026 benchmarks spent thousands of dollars checking whether terminal output compactors save money. Most found they don't — and some made tasks cost more. Here is why byte cuts don't equal lower bills, what went wrong in earlier tools, and what held up when I built around those limits.</em></p>
+<p class="byline"><strong>Dev Dhanadiya (<code>devxdh</code>)</strong> · December 26, 2026</p></header>
+<aside class="tldr"><strong>TL;DR:</strong> CLI token savers advertise <strong>60–90% savings</strong> by comparing raw terminal output against shorter text. On real coding tasks, most reads bypass shell hooks, prompt caching already discounts re-reads by ~90%, and extra turns quickly erase small cuts. JetBrains paid <strong>+7.6% more</strong> with <code>rtk</code> on Claude Code at low effort (<strong>+0.1%</strong> at high effort) <a href="#src-1" class="cite">[1]</a>. Quesma spent over $1,500 testing <code>rtk</code> across 1,740 Terminal-Bench 2.1 attempts and saw task costs rise <strong>17%</strong> on DeepSeek V4 Pro (<strong>+1%</strong> on Fable 5.0) <a href="#src-2" class="cite">[2]</a>.</aside>
+<p>When I tried to engineer a narrow, shell-focused compactor around those failure modes, 72 live paired runs on Antigravity (<code>agy 1.6.4</code>) showed <strong>flat noise (+1.6% to +2.6%) on mixed file-reading work</strong> and <strong>11–20% lower estimated cost (31–49% less fresh tool-output input)</strong> on shell-heavy <code>gh</code>, <code>git</code>, <code>cargo</code>, and <code>curl</code> sessions — with no extra turns and <code>36/36</code> accuracy <a href="#appendix-b" class="cite">[B]</a>. Those live runs are small (<code>n = 3</code> tasks per bucket) and directional; heavy numbers, citations, and code links live in the <a href="#appendix">Appendix</a> so the main post stays readable.</p>
+<hr>
+<h2>Why the idea looks so obvious</h2>
+<p>If you run a coding agent on a real repository, you see long terminal output constantly:</p>
+<pre><code># raw `cargo test --locked` (14,664 B)
+running 210 tests
+test cli::router_and_cli::a ... ok
+test cli::router_and_cli::b ... ok
+... (208 more lines) ...
+
+# shortened (136 B)
+ok: 210 passed, 0 failed</code></pre>
+<p>The same thing happens with <code>gh run view --log</code>, <code>gh api</code> JSON payloads, and <code>curl</code> HTML pages <a href="#appendix-c" class="cite">[C]</a>. Shortening that output before the model sees it feels like free money.</p>
+<p>In 2026, a whole category of add-ons formed around that pitch: CLI proxies with shell hooks (<code>rtk</code>, <code>snip</code>, <code>squeez</code>), local HTTP proxies (<code>Headroom</code>), MCP sandboxes (<code>Context Mode</code>), and prompt skills (<code>caveman</code>, <code>Ponytail</code>).</p>
+<p>Then independent benchmarks checked the provider invoice.</p>
+<hr>
+<h2>What independent 2026 studies measured</h2>
+<p>The pattern across academic papers and industry labs is remarkably consistent:</p>
+<div class="table-wrap"><table><thead><tr>
+<th style="text-align:left">Study</th>
+<th style="text-align:left">What it tested</th>
+<th style="text-align:left">Main result</th>
+</tr></thead><tbody>
+<tr>
+<td style="text-align:left"><strong>JetBrains Part 2</strong> <a href="#src-1" class="cite">[1]</a></td>
+<td style="text-align:left"><code>rtk</code> v0.43.0 on Claude Code + <code>claude-sonnet-5</code></td>
+<td style="text-align:left">Advertised 60–90%; paid <strong>+7.6% more</strong> at low effort (<code>+13.8%</code> turns) and <strong>+0.1%</strong> at high effort. Quality tied.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Quesma</strong> <a href="#src-2" class="cite">[2]</a></td>
+<td style="text-align:left"><code>rtk</code> on Terminal-Bench 2.1 (1,740 attempts)</td>
+<td style="text-align:left">Task cost averaged <strong>+1%</strong> on Fable 5.0 and <strong>+17%</strong> on DeepSeek V4 Pro. Pass rates dipped 1–2%.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>JetBrains Part 1</strong> <a href="#src-3" class="cite">[3]</a></td>
+<td style="text-align:left"><code>caveman</code> skill (prose style)</td>
+<td style="text-align:left">Advertised ~65% fewer tokens; measured <strong>~8.5%</strong> fewer output tokens. Only trims narration between tool calls.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>JetBrains Part 3</strong> <a href="#src-4" class="cite">[4]</a></td>
+<td style="text-align:left"><code>Ponytail</code> skill (shorter code)</td>
+<td style="text-align:left">Advertised 54% less code; measured <strong>-15% code</strong>, <strong>-10.3% cost</strong>, <strong>-11% time</strong>. Without a hook, self-activated <strong>0 times</strong>.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>PointFive</strong> <a href="#src-5" class="cite">[5]</a></td>
+<td style="text-align:left">Three compression setups on Claude Code</td>
+<td style="text-align:left">Cutting <strong>38.4%</strong> of tool-output tokens <strong>raised billed cost by 6.8%</strong> (weak correlation: <code>r = 0.15</code>).</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Chen &amp; Shi</strong> <a href="#src-6" class="cite">[6]</a></td>
+<td style="text-align:left">Compression gateway on Claude Code &amp; Codex</td>
+<td style="text-align:left">Tool-schema filtering scales linearly per turn; content cuts compound quadratically, but recalls spend savings back.</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>DTOC</strong> <a href="#src-7" class="cite">[7]</a></td>
+<td style="text-align:left">Reversible placeholder memory (DeepSWE)</td>
+<td style="text-align:left">Helped responsive models cut steps and cost; <strong>reversibility mattered</strong> — disable-only compression hurt accuracy.</td>
+</tr>
+</tbody></table></div>
+<p>An <code>rtk</code> maintainer (<code>aesoft</code>) publicly confirmed the extra-turn problem in the JetBrains Part 2 comments <a href="#src-1" class="cite">[1]</a>. <em>(Note: <code>rtk</code> later released <code>v1.4.0</code> in December 2026, which is used in the direct comparisons in <a href="#appendix-c">Appendix C</a>.)</em></p>
+<figure class="chart" aria-label="Measured task cost change vs. baseline">
+  <figcaption class="chart-title">Measured task cost change vs. baseline <span>(left = cheaper, right = more expensive)</span></figcaption>
+  <svg viewBox="0 0 680 302" width="100%" role="img" aria-labelledby="cost-chart-desc">
+    <desc id="cost-chart-desc">Diverging bar chart comparing Quesma, JetBrains, PointFive, and tokrim measured task cost deltas from -20.3% to +17.0%.</desc>
+    <!-- x=0% line sits at 472; scale: 1% = 8.4px -->
+    <line x1="472" y1="16" x2="472" y2="270" class="axis-zero"/>
+    <g class="grid">
+      <line x1="304" y1="16" x2="304" y2="270"/>
+      <line x1="388" y1="16" x2="388" y2="270"/>
+      <line x1="556" y1="16" x2="556" y2="270"/>
+      <line x1="640" y1="16" x2="640" y2="270"/>
+    </g>
+    <g class="tick-label">
+      <text x="304" y="290" text-anchor="middle">-20%</text>
+      <text x="388" y="290" text-anchor="middle">-10%</text>
+      <text x="472" y="290" text-anchor="middle">0%</text>
+      <text x="556" y="290" text-anchor="middle">+10%</text>
+      <text x="640" y="290" text-anchor="middle">+20%</text>
+    </g>
+    <!-- Rows (y step = 28, bar h = 16) -->
+    <g class="row">
+      <text x="0" y="34" class="bar-label">Quesma · rtk on DeepSeek V4 Pro</text>
+      <rect x="472" y="21" width="142.8" height="16" rx="3" class="bar-pos"/>
+      <text x="621" y="34" class="bar-val pos">+17.0%</text>
+    </g>
+    <g class="row">
+      <text x="0" y="62" class="bar-label">JetBrains · rtk (low effort)</text>
+      <rect x="472" y="49" width="63.8" height="16" rx="3" class="bar-pos"/>
+      <text x="542" y="62" class="bar-val pos">+7.6%</text>
+    </g>
+    <g class="row">
+      <text x="0" y="90" class="bar-label">PointFive · 38.4% tool-output cut</text>
+      <rect x="472" y="77" width="57.1" height="16" rx="3" class="bar-pos"/>
+      <text x="535" y="90" class="bar-val pos">+6.8%</text>
+    </g>
+    <g class="row">
+      <text x="0" y="118" class="bar-label">Quesma · rtk on Fable 5.0</text>
+      <rect x="472" y="105" width="8.4" height="16" rx="2" class="bar-pos-soft"/>
+      <text x="486" y="118" class="bar-val muted">+1.0%</text>
+    </g>
+    <g class="row">
+      <text x="0" y="146" class="bar-label">JetBrains · rtk (high effort)</text>
+      <rect x="472" y="133" width="2" height="16" rx="1" class="bar-pos-soft"/>
+      <text x="480" y="146" class="bar-val muted">+0.1%</text>
+    </g>
+    <line x1="0" y1="158" x2="665" y2="158" class="row-sep"/>
+    <g class="row">
+      <text x="0" y="178" class="bar-label">tokrim · Mixed Coding (Neon High, n=3)</text>
+      <rect x="472" y="165" width="21.8" height="16" rx="2" class="bar-noise"/>
+      <text x="500" y="178" class="bar-val muted">+2.6%</text>
+    </g>
+    <g class="row">
+      <text x="0" y="206" class="bar-label">tokrim · Mixed Coding (Neon Low, n=3)</text>
+      <rect x="472" y="193" width="13.4" height="16" rx="2" class="bar-noise"/>
+      <text x="491" y="206" class="bar-val muted">+1.6%</text>
+    </g>
+    <g class="row">
+      <text x="0" y="234" class="bar-label strong">tokrim · Shell-Heavy (Neon Low, n=3)</text>
+      <rect x="378.8" y="221" width="93.2" height="16" rx="3" class="bar-neg"/>
+      <text x="372" y="234" text-anchor="end" class="bar-val neg">-11.1%</text>
+    </g>
+    <g class="row">
+      <text x="0" y="262" class="bar-label strong">tokrim · Shell-Heavy (Neon High, n=3)</text>
+      <rect x="301.5" y="249" width="170.5" height="16" rx="3" class="bar-neg"/>
+      <text x="295" y="262" text-anchor="end" class="bar-val neg">-20.3%</text>
+    </g>
+  </svg>
+  <p class="chart-key"><code>tokrim</code> bars use the Gem reference rate card (see <a href="#b1">Appendix B1</a>). Hatched/muted bars sit within noise.</p>
+</figure>
+<p class="chart-note"><em>Why the two <code>tokrim</code> Mixed Coding bars show <code>+2.6%</code> / <code>+1.6%</code>: both sit inside <code>raw</code>'s own run-to-run variance (<code>raw</code> = stock Antigravity with <code>tkr</code> disabled; <code>4.3%</code> spread across its 3 runs on Neon High, <code>2.2%</code> on Neon Low), not extra turns (<code>0</code> across all 72 live trials) or bad compaction. Here <code>tkr</code> fired <code>0</code> hooks on <code>mixed_registry_audit</code> in all runs, yet <code>raw</code> alone swung <code>10.9%</code> / <code>9.8%</code> on that task from random <code>read_file</code> slice sizes and thinking-token lengths (output/thinking tokens cost <strong>8×</strong> as much as input on the Gem card). The only fixed idle cost is <code>~80</code> Turn-1 plugin-rule tokens (<code>~$0.0001–$0.0002</code>/task). I kept those unedited runs in the chart so it shows the full picture <a href="#b2" class="cite">[B2]</a>.</em></p>
+<hr>
+<h2>Why byte cuts ≠ token cuts ≠ lower bills</h2>
+<p>Three different numbers get mixed together in almost every README.</p>
+<h3>1. Byte cut ≠ token cut</h3>
+<p>Language models read <strong>tokens</strong> (sub-word chunks), not raw bytes. Spaces and repeated padding pack tightly into tokens, while commit hashes, UUIDs, and short JSON keys split into many tokens. Dividing bytes by 4 (<code>bytes / 4</code>) is only a rough guess — never a billable count.</p>
+<h3>2. Token cut ≠ lower cost</h3>
+<p>Even when you remove real tokens from tool output, four effects keep the bill from dropping at the same rate:</p>
+<ul>
+<li><strong>Host truncation and inflated baselines skew scoreboards.</strong> Coding agents already cut giant terminal outputs before the model sees them — Claude Code caps near <strong>~24 KB</strong>, and Antigravity cuts <code>run_command</code> output near <strong>~10 KB</strong>. Nobody pays for a 1.2 MB <code>cat</code> dump, yet local counters often compare the shortened output against the entire file the model would never have received. In JetBrains' run, <code>rtk gain</code> logged <strong>96.2M tokens saved</strong> largely from 190 giant <code>cat</code> dumps <a href="#src-1" class="cite">[1]</a>. In Quesma's DeepSeek run, two <code>head -1 train.txt</code> calls alone produced <strong>69%</strong> of RTK's 349.2M "saved" counter (120.5M each) by comparing a one-line <code>head</code> request against the full file <a href="#src-2" class="cite">[2]</a>.</li>
+<li><strong>Prompt caching discounts re-reads.</strong> You pay full price only once to send a block of context; on every later turn that sends the same prefix unchanged, providers bill it at a steep cache discount. In Quesma's traces, cached reads were <strong>94%</strong> of Fable's input tokens (at <code>1/10</code> price) and <strong>98%</strong> of DeepSeek's (at <code>1/30</code> price) <a href="#src-2" class="cite">[2]</a>. Late-2026 cache read discounts sit around 50–95% across Anthropic, OpenAI, and Gemini <a href="#d1" class="cite">[D1]</a>. Shrinking a token that would mostly be re-read from cache saves a fraction of what raw counts suggest.</li>
+<li><strong>One extra turn erases dozens of small cuts.</strong> If one command rewrite fails (like compound <code>find</code> predicates failing in <code>rtk</code>) or drops one line the agent needed, the agent retries — paying for the entire conversation history again (and extra thinking/output tokens, which cost 5–8× more than input). In Quesma's DeepSeek run, terminal output characters fell <strong>9%</strong>, yet <strong>turns rose 18%</strong>, pushing total task cost up <strong>17%</strong> <a href="#src-2" class="cite">[2]</a>.</li>
+<li><strong>Shell hooks miss most file reads.</strong> Harnesses trigger a <code>PreToolUse</code> shell hook (a script run <em>before</em> a command executes) only for terminal calls; built-in <code>Read</code>, <code>Edit</code>, and <code>Grep</code> tools skip it completely. In 331 local Antigravity sessions (<code>10,803</code> tool calls):</li>
+</ul>
+<figure class="chart surface-chart" aria-label="Tool call distribution across 331 local Antigravity sessions">
+  <figcaption class="chart-title">331 local Antigravity sessions <span>(10,803 total tool calls)</span></figcaption>
+  <div class="stacked-bar" role="img" aria-label="68.1% built-in Read/Edit/Grep, 19.8% allowlisted shell, 12.1% uncovered or skipped shell">
+    <div class="seg seg-file" style="width:68.1%"></div>
+    <div class="seg seg-cov" style="width:19.8%"></div>
+    <div class="seg seg-skip" style="width:12.1%"></div>
+  </div>
+  <ul class="stacked-legend">
+    <li><span class="dot dot-file"></span>Built-in Read / Edit / Grep (skip shell hooks) <strong>7,353 · 68.1%</strong></li>
+    <li><span class="dot dot-cov"></span>Allowlisted shell commands <strong>2,142 · 19.8%</strong></li>
+    <li><span class="dot dot-skip"></span>Uncovered or skipped shell commands <strong>1,308 · 12.1%</strong></li>
+  </ul>
+</figure>
+<p>JetBrains saw almost the same ceiling in Claude Code (<code>33%</code> of Bash calls, <code>~20%</code> of tool-result characters) <a href="#src-1" class="cite">[1]</a>. Quesma saw terminal output make up only <strong>~7%</strong> of Fable's context <a href="#src-2" class="cite">[2]</a>.</p>
+<p>What about models piping <code>head</code>/<code>tail</code> themselves? That works well for predictable output (<code>git log -n 5</code>, peeking at the top of a file). It falls short when the failure sits in the middle of a CI log or a 500-line test run: <code>head -n 50</code> misses it, and the model tries <code>tail</code>, then <code>grep</code>, spending extra turns. Safe compaction keeps the exact clue needed for the next step intact — a property researchers call <em>Next-Action Preservation</em> (<code>CoACT</code>) <a href="#src-8" class="cite">[8]</a>.</p>
+<hr>
+<h2>Trying to engineer around those drawbacks</h2>
+<p>After reading those studies, I wanted to test whether the problem was CLI compaction itself or the design choices behind how most tools implement it. That led to <a href="https://github.com/devxdh/tokrim" rel="noopener"><code>tokrim</code></a> (<code>tkr</code>) — a single Rust binary built for <strong>shell-heavy workflows</strong> (<code>gh</code>, <code>glab</code>, <code>kubectl</code>, <code>docker</code>, <code>git</code>, <code>cargo</code>, <code>pytest</code>, <code>go</code>, <code>tsc</code>, <code>curl</code>/<code>wget</code>, CI logs, JSON APIs), not <code>Read</code>/<code>Edit</code>/<code>Grep</code> and not a harness replacement <a href="#a1" class="cite">[A1]</a>.</p>
+<p>The design rests on five simple choices:</p>
+<ol>
+<li><strong>Count only what the host would have shown.</strong> Offline replay caps both raw and compacted sizes at <strong>24 KB</strong>, weights each result by how many later turns re-read it, and blocks any filter that makes output larger than raw <a href="#a2" class="cite">[A2]</a>. Across 331 local sessions (<code>11,584</code> results), <strong>0 outputs grew</strong>, and re-read-weighted delivered characters fell <strong>3–4%</strong>.</li>
+<li><strong>Allowlist read-only commands; touch nothing else.</strong> Rather than trying to guess what arbitrary shell commands do, the router only compacts an explicit list of safe, read-only subcommands. Hooks skip pipes, redirects, background <code>&amp;</code>, and newlines, and leave <code>--jq</code>, <code>--template</code>, <code>-o</code>, <code>-f</code>, <code>--watch</code>, <code>--web</code>, and file redirects untouched — with special handling for Claude Code's file capture and Windows PowerShell <a href="#a3" class="cite">[A3]</a>.</li>
+<li><strong>Save every raw byte, and keep JSON valid.</strong> When significant trimming or capping happens, the full original <code>stdout</code> goes to a private <code>.raw</code> file (24-hour TTL) named by its content hash — so identical outputs reuse the same file and pointer instead of invalidating prompt caches <a href="#a4" class="cite">[A4]</a>. JSON pointers print to <code>stderr</code> (the error stream) so <code>stdout</code> stays valid, parseable JSON, and overflow switches to a tight <code>6 KB</code> budget instead of shipping incomplete 16 KB arrays. Code blocks stay untouched.</li>
+<li><strong>Skip tiny commands.</strong> On Antigravity, every rewritten command adds an ~18-token notice (<em>"A pre-tool hook changed the arguments..."</em>). Predictably small commands (<code>git status -s</code>, <code>git branch</code>, bare <code>ls</code>, narrow single-test runs) are skipped up front, and small moderate cuts pass through verbatim afterward <a href="#a5" class="cite">[A5]</a>.</li>
+<li><strong>Use mechanical hooks and repeat-run deduplication.</strong> Following JetBrains' <code>Ponytail</code> finding that unhooked instructions fired <code>0</code> times <a href="#src-4" class="cite">[4]</a>, <code>tkr</code> ships mechanical <code>PreToolUse</code> (before a command runs) and <code>PostToolUse</code> (after, to trim oversized uncovered output) hooks while explicitly protecting <code>Read</code>/<code>Edit</code>/<code>Write</code>/<code>MultiEdit</code>/<code>NotebookEdit</code> <a href="#a6" class="cite">[A6]</a>. Repeated identical checks inside one session collapse into a short <code>unchanged</code> note via short-TTL deduplication <a href="#a7" class="cite">[A7]</a>.</li>
+</ol>
+<hr>
+<h2>What happened when tested</h2>
+<p>Single runs (<code>k = 1</code>) swing ~22% in cost on the same task, so all live harness tests ran <strong><code>k = 3</code> interleaved pairs</strong> (<code>raw</code> then <code>tkr</code> back-to-back per round to cancel API drift) in a clean git worktree, taking the <strong>median</strong> (middle) of the 3 runs so one outlier doesn't steer the result. Personal rules were cleared in both arms, and real model turns and host truncations came straight from session transcripts <a href="#b1" class="cite">[B1]</a>.</p>
+<h3>Summary of live Antigravity runs (<code>agy 1.6.4</code>, 72 paired trials)</h3>
+<div class="table-wrap"><table><thead><tr>
+<th style="text-align:left">Run &amp; Bucket</th>
+<th style="text-align:center">Fresh tool-output input</th>
+<th style="text-align:center">Est. USD (Gem / S5.6)</th>
+<th style="text-align:center">Turns</th>
+<th style="text-align:center">Truncations</th>
+<th style="text-align:center">Pass</th>
+</tr></thead><tbody>
+<tr>
+<td style="text-align:left"><strong>Neon High · Shell-Heavy (3)</strong></td>
+<td style="text-align:center"><strong>-49.0%</strong></td>
+<td style="text-align:center"><strong>-20.3%</strong> / <strong>-15.5%</strong></td>
+<td style="text-align:center">8 → <strong>6</strong></td>
+<td style="text-align:center">12 → <strong>6</strong></td>
+<td style="text-align:center">9/9 · 9/9</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Neon High · Mixed Coding (3)</strong></td>
+<td style="text-align:center">+0.4%</td>
+<td style="text-align:center">+2.6% / +2.1%</td>
+<td style="text-align:center">8 → <strong>8</strong></td>
+<td style="text-align:center">0 → <strong>0</strong></td>
+<td style="text-align:center">9/9 · 9/9</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Neon Low · Shell-Heavy (3)</strong></td>
+<td style="text-align:center"><strong>-30.9%</strong></td>
+<td style="text-align:center"><strong>-11.1%</strong> / <strong>-8.1%</strong></td>
+<td style="text-align:center">7 → <strong>6</strong></td>
+<td style="text-align:center">6 → <strong>4</strong></td>
+<td style="text-align:center">9/9 · 9/9</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Neon Low · Mixed Coding (3)</strong></td>
+<td style="text-align:center">+14.7%</td>
+<td style="text-align:center">+1.6% / +2.4%</td>
+<td style="text-align:center">8 → <strong>8</strong></td>
+<td style="text-align:center">0 → <strong>0</strong></td>
+<td style="text-align:center">9/9 · 9/9</td>
+</tr>
+</tbody></table></div>
+<p><em>(<strong>Fresh tool-output input</strong> = new uncached tokens added after Turn 1 — what the tools actually returned, excluding the fixed ~16.5k system prompt. Full token counts, <code>p</code>-values, wall-time deltas, and rate cards are in <a href="#appendix-b">Appendix B</a>.)</em></p>
+<p>Three takeaways stood out:</p>
+<ul>
+<li><strong>No turn tax, no <code>.raw</code> recalls, identical accuracy.</strong> Across all 72 trials, every <code>tkr</code> task median finished in the same or fewer turns, needed <code>0</code> recalls, and passed <code>36/36</code> checks (same as <code>raw</code>).</li>
+<li><strong>Fewer truncated logs.</strong> Truncations dropped in half on Neon High (<code>12 → 6</code>, including <code>6 → 3</code> on <code>git_cargo_triage</code>) and fell <code>6 → 4</code> on Neon Low, and <code>gh_web_audit</code> hit <strong>0</strong> truncations on both models (down from <code>3</code>).</li>
+<li><strong>Overall deltas stayed modest and honest.</strong> Mixed Coding stayed within noise (<code>+1.6%</code> / <code>+2.6%</code> Gem USD): <code>tkr</code> fired <code>0</code> hooks on <code>mixed_registry_audit</code> across all runs (random <code>read_file</code> slice sizes and thinking tokens swung it <code>+6.2%</code> / <code>+6.5%</code>), leaving <code>~80</code> Turn-1 plugin-rule tokens (<code>~$0.0001–$0.0002</code>/task) as the only fixed idle cost. Unlike <code>rtk</code>'s extra-turn regressions, <code>tkr</code> kept <code>0</code> extra turns across all 72 trials. Neon Low saved less overall USD (<code>-4.6%</code> vs <code>-8.7%</code> on Neon High) because it already finished <code>git_cargo_triage</code> in 2 turns on <code>raw</code> — leaving one fewer turn to save <a href="#b2" class="cite">[B2]</a>.</li>
+</ul>
+<p>Controlled API runs (separately comparing <code>raw</code> vs <code>rtk 1.4.0</code> vs <code>tkr</code>, <code>prompt_only</code>, next-action preservation, and raw byte-cut suites — including outliers and fairness caveats) tell the same general story and are listed in <a href="#appendix-c">Appendix C</a>.</p>
+<hr>
+<h2>Limits</h2>
+<ul>
+<li><strong>Small sample, one harness.</strong> Six tasks (<code>n = 3</code> per bucket) is small next to JetBrains' 80 pairs or Quesma's 1,740 attempts. Neither live run crossed the usual <code>p &lt; 0.05</code> significance bar on total USD — too few tasks to rule out luck completely, so treat the cost deltas as directional <a href="#d2" class="cite">[D2]</a>.</li>
+<li><strong>Truncation cap effect.</strong> Antigravity cuts <code>run_command</code> output near <strong>~10 KB</strong> (and Claude Code near <strong>~24 KB</strong>). Avoiding those mid-output cuts drove much of the Shell-Heavy gain; hosts with larger caps will see less.</li>
+<li><strong>Telemetry &amp; version gaps.</strong> <code>agy</code> doesn't separate <code>cache_write_tokens</code>, and JetBrains tested <code>rtk v0.43.0</code> while <code>rtk</code> is now <code>v1.4.0</code> <a href="#d3" class="cite">[D3]</a>.</li>
+<li><strong>Out of scope by choice.</strong> Normal <code>read_file</code> code isn't compressed (would cause exact-match edits to fail), and arbitrary <code>python3</code>/<code>node</code> scripts aren't rewritten (unknown output). Only structured <code>python</code>/<code>python3 -m &lt;tool&gt;</code> calls would be safe later.</li>
+</ul>
+<p>If independent <code>k = 3</code> runs across 20+ shell-heavy OSS/CI tasks on Claude Code or Codex show no cost drop or extra turns, I'll publish that result and update this post.</p>
+<hr>
+<h2>What you should actually do</h2>
+<p>Even if you never install <code>tokrim</code>, three practical rules hold up across every study here:</p>
+<ol>
+<li><strong>Ignore <code>bytes / 4</code> and uncapped <code>gain</code> counters.</strong> Compare only what the harness would actually have sent (after ~24 KB truncation), weighted by prompt caching and re-reads.</li>
+<li><strong>Put a two-line bounded-read rule in your <code>AGENTS.md</code> / <code>CLAUDE.md</code>.</strong> Telling agents to locate symbols with <code>rg -n</code> first and read tight line ranges (<code>&lt;= 150</code> lines) kept <strong>99.6%</strong> (<code>244 / 245</code>) of <code>read_file</code> calls bounded in a real 471-turn session — for free.</li>
+<li><strong>Track turns, host truncations, and cache-adjusted USD — not output length.</strong> One extra retry turn erases dozens of small output cuts.</li>
+</ol>
+<hr>
+<h2>Verdict</h2>
+<p>CLI token savers don't cut 60–90% off your coding bill. On everyday editor work full of <code>read_file</code> and small edits, there isn't enough shell output to matter — skip them and lose nothing.</p>
+<p>On shell-heavy workflows — reviewing PRs with <code>gh</code>/<code>glab</code>, reading failing CI logs, running <code>cargo</code>/<code>pytest</code>/<code>kubectl</code>/<code>docker</code>, and fetching docs or JSON APIs with <code>curl</code> — a strict, reversible, allowlisted compactor earns a modest, honest place: fewer truncated logs, faster shell runs, no extra turns, full <code>.raw</code> logs on disk, and ~11–20% lower estimated cost on shell-heavy sessions in these live runs.</p>
+<p><em>Want to replicate this on Claude Code or Codex (win, tie, or loss)? See <a href="https://github.com/devxdh/tokrim/issues/117" rel="noopener"><code>issue #117</code></a> and <a href="https://github.com/devxdh/tokrim/blob/main/.agents/skills/agent-benchmark/SKILL.md" rel="noopener"><code>.agents/skills/agent-benchmark/SKILL.md</code></a>.</em></p>
+<hr>
+<h2 id="appendix">Appendix</h2>
+<p><em>Everything heavy — commit-pinned code links, full tables, outliers, rate cards, and methodology notes — lives here for readers who want to verify every claim.</em></p>
+<h3 id="appendix-a">Appendix A — Implementation &amp; Source Links (<code>tokrim</code> <code>v1.32.0</code>, commit <a href="https://github.com/devxdh/tokrim/tree/979ef289bb4cacfc906e2f3c2ea2e7539311d892" rel="noopener"><code>979ef28</code></a>)</h3>
+<ul>
+<li><a id="a1"></a><strong>[A1] Footprint &amp; scope:</strong> <code>3.42 MiB</code> stripped Linux binary (<code>target/release/tkr</code>, <code>3,588,448</code> B), <code>29,454</code> lines of Rust across 54 files, 49 primary tools / 52 commands (including <code>pip3</code>/<code>mvnw</code>/<code>gradlew</code>), Linux/macOS/Windows, zero background daemon.</li>
+<li><a id="a2"></a><strong>[A2] Cap-adjusted offline replay:</strong> <code>tkr discover --replay</code> caps raw and compacted output at <code>24_576</code> B, tracks resend-weighted savings, counts truncation rescues (<code>raw &gt; 24 KB</code> → <code>&lt;= 24 KB</code>), and rejects <code>grew_count &gt; 0</code> (<a href="https://github.com/devxdh/tokrim/blob/979ef289bb4cacfc906e2f3c2ea2e7539311d892/src/discover.rs#L45-L64" rel="noopener"><code>src/discover.rs#L45-L64</code></a>). Across 331 local sessions (<code>11,584</code> results): <code>1,207</code> outputs were already truncated in logs, <code>grew_count = 0</code>, delivered chars fell <code>2%</code> (<code>3–4%</code> resend-weighted).</li>
+<li><a id="a3"></a><strong>[A3] Two-stage allowlist &amp; host quirks:</strong> Hook skips pipes (<code>|</code>, <code>||</code>), redirects (<code>&gt;</code>, <code>&lt;</code>), background <code>&amp;</code>, and newlines (<a href="https://github.com/devxdh/tokrim/blob/979ef289bb4cacfc906e2f3c2ea2e7539311d892/src/hook.rs#L501-L502" rel="noopener"><code>src/hook.rs#L501-L502</code></a>). Router allowlists read-only subcommands and bypasses <code>TOKRIM_BYPASS=1</code>, <code>--jq</code>, <code>--template</code>, <code>-o</code>, <code>-f</code>, <code>--watch</code>, <code>--web</code>, and regular-file redirects (<a href="https://github.com/devxdh/tokrim/blob/979ef289bb4cacfc906e2f3c2ea2e7539311d892/src/router.rs#L30-L80" rel="noopener"><code>src/router.rs#L30-L80</code></a>, <a href="https://github.com/devxdh/tokrim/blob/979ef289bb4cacfc906e2f3c2ea2e7539311d892/src/router.rs#L387" rel="noopener"><code>src/router.rs#L387</code></a>). Claude Code captures Bash output in a regular file, so <code>stdout_is_user_redirect()</code> checks <code>!is_hook_mode() &amp;&amp; stdout_is_regular_file()</code> (<a href="https://github.com/devxdh/tokrim/blob/979ef289bb4cacfc906e2f3c2ea2e7539311d892/src/runner.rs#L88-L90" rel="noopener"><code>src/runner.rs#L88-L90</code></a>). Windows PowerShell uses <code>--hook</code> instead of POSIX <code>TOKRIM_HOOK=1</code> prefixes (<a href="https://github.com/devxdh/tokrim/blob/979ef289bb4cacfc906e2f3c2ea2e7539311d892/src/runner.rs#L70-L80" rel="noopener"><code>src/runner.rs#L70-L80</code></a>). Capture ceiling is <code>32 MiB</code> (<code>MAX_CAPTURE_BYTES</code>, <a href="https://github.com/devxdh/tokrim/blob/979ef289bb4cacfc906e2f3c2ea2e7539311d892/src/runner.rs#L23" rel="noopener"><code>src/runner.rs#L23</code></a>) with a 10-second idle flush.</li>
+<li><a id="a4"></a><strong>[A4] Content-addressed <code>.raw</code> spill &amp; two-regime JSON cap:</strong> <code>maybe_spill_with_hint</code> writes <code>raw</code> to a private <code>0600</code> file (24h TTL) under Tier-1 (<code>raw &gt;= 4 KB &amp;&amp; saved &gt;= 1 KB</code>) or Tier-2 (<code>compacted &gt; 16 KB</code>, configurable via <code>TOKRIM_MAX_BYTES</code>) using <code>fnv1a_64(raw)</code> filenames so identical payloads share one file and pointer (<a href="https://github.com/devxdh/tokrim/blob/979ef289bb4cacfc906e2f3c2ea2e7539311d892/src/spill.rs#L38-L55" rel="noopener"><code>src/spill.rs#L38-L55</code></a>, <a href="https://github.com/devxdh/tokrim/blob/979ef289bb4cacfc906e2f3c2ea2e7539311d892/src/spill.rs#L107-L150" rel="noopener"><code>src/spill.rs#L107-L150</code></a>). JSON pointers print to <code>stderr</code>; on overflow with budgets <code>&gt;= 12 KB</code>, <code>cap_json_value_with_report</code> switches to a tight <code>6 KB</code> high-signal budget (<a href="https://github.com/devxdh/tokrim/blob/979ef289bb4cacfc906e2f3c2ea2e7539311d892/src/transformer/json.rs#L156-L176" rel="noopener"><code>src/transformer/json.rs#L156-L176</code></a>). Fenced code blocks (<code> </code>`<code> </code> / <code>~~~</code>) and <code>&lt;pre&gt;&lt;code&gt;</code> stay untouched.</li>
+<li><a id="a5"></a><strong>[A5] Tiny-command &amp; low-ROI floors:</strong> <code>is_tiny_antigravity_noop</code> skips <code>git branch</code>, <code>git status -s</code>, bare <code>ls</code>, and narrow single-test <code>cargo test</code>/<code>go test -run</code>/<code>pytest ::test_</code> (<a href="https://github.com/devxdh/tokrim/blob/979ef289bb4cacfc906e2f3c2ea2e7539311d892/src/hook.rs#L143-L165" rel="noopener"><code>src/hook.rs#L143-L165</code></a>). <code>hook_low_roi</code> passes small moderate cuts (<code>raw &lt; 1,536 B &amp;&amp; saved &lt; 512 B &amp;&amp; pct &lt; 60%</code>) through verbatim (<a href="https://github.com/devxdh/tokrim/blob/979ef289bb4cacfc906e2f3c2ea2e7539311d892/src/transformer.rs#L195-L216" rel="noopener"><code>src/transformer.rs#L195-L216</code></a>).</li>
+<li><a id="a6"></a><strong>[A6] <code>PostToolUse</code> protection:</strong> Compacts oversized <code>WebFetch</code>, <code>mcp__*</code>, and <code>&gt;= 4 KB</code> uncovered shell outputs on Claude Code, Copilot, Cursor MCP, OpenClaw, and Pi while explicitly skipping <code>Read</code>, <code>Edit</code>, <code>Write</code>, <code>MultiEdit</code>, and <code>NotebookEdit</code> (<a href="https://github.com/devxdh/tokrim/blob/979ef289bb4cacfc906e2f3c2ea2e7539311d892/src/posthook.rs#L1-L25" rel="noopener"><code>src/posthook.rs#L1-L25</code></a>).</li>
+<li><a id="a7"></a><strong>[A7] Repeat-run dedup:</strong> Normalized hashes for deterministic checks (<code>cargo</code>, <code>go</code>, <code>pytest</code>, <code>tsc</code>, etc.) within the same session, 10-minute TTL, max streak of <code>2</code> <code>unchanged</code> replies before re-emitting full compacted output (<a href="https://github.com/devxdh/tokrim/blob/979ef289bb4cacfc906e2f3c2ea2e7539311d892/src/dedup.rs#L35-L45" rel="noopener"><code>src/dedup.rs#L35-L45</code></a>).</li>
+</ul>
+<h3 id="appendix-b">Appendix B — Full Live Antigravity Results (<code>agy 1.6.4</code>, 72 Paired Trials)</h3>
+<ul>
+<li><a id="b1"></a><strong>[B1] Isolation &amp; billing cards:</strong> Clean detached <code>git worktree</code> per run, <code>~/.gemini/GEMINI.md</code> cleared in both arms, interleaved <code>raw</code> then <code>tkr</code> per <code>(task, run)</code> (<code>k = 3</code>), true model turns and truncations parsed from <code>transcript.jsonl</code>. Because <code>agy</code> doesn't report billed USD or split out <code>cache_write_tokens</code>, cost uses <strong>Gem</strong> (<code>$1.25</code> in / <code>$0.3125</code> cache read / <code>$10.00</code> out per 1M) and <strong>Sonnet 5.6</strong> (<code>$2.00</code> in / <code>$0.10</code> cache read / <code>$10.00</code> out per 1M), folding cache writes into uncached input. Negative <code>%</code> means <code>tkr</code> used less.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr>
+<th style="text-align:left">Run &amp; Bucket</th>
+<th style="text-align:center">Post-tool fresh input (<code>raw</code> → <code>tkr</code>)</th>
+<th style="text-align:center">Est. USD (Gem / S5.6)</th>
+<th style="text-align:center">Turns</th>
+<th style="text-align:center">Wall time</th>
+<th style="text-align:center">Truncations</th>
+<th style="text-align:center">Pass</th>
+</tr></thead><tbody>
+<tr>
+<td style="text-align:left"><strong>Neon High · Shell-Heavy (3)</strong></td>
+<td style="text-align:center">22,440 → <strong>11,443 (-49.0%)</strong></td>
+<td style="text-align:center"><strong>-20.3%</strong> / <strong>-15.5%</strong></td>
+<td style="text-align:center">8 → <strong>6</strong></td>
+<td style="text-align:center">65.6s → <strong>61.9s (-5.6%)</strong></td>
+<td style="text-align:center">12 → <strong>6</strong></td>
+<td style="text-align:center">9/9 · 9/9</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Neon High · Mixed Coding (3)</strong></td>
+<td style="text-align:center">22,310 → 22,392 (+0.4%)</td>
+<td style="text-align:center">+2.6% / +2.1%</td>
+<td style="text-align:center">8 → <strong>8</strong></td>
+<td style="text-align:center">64.3s → 69.3s (+7.7%)</td>
+<td style="text-align:center">0 → <strong>0</strong></td>
+<td style="text-align:center">9/9 · 9/9</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Neon High · Overall (6)</strong></td>
+<td style="text-align:center">44,750 → <strong>33,835 (-24.4%, <code>p = 0.675</code>)</strong></td>
+<td style="text-align:center">-8.7% (<code>p = 0.834</code>) / -6.6% (<code>p = 0.834</code>)</td>
+<td style="text-align:center">16 → <strong>14</strong></td>
+<td style="text-align:center">129.9s → 131.1s (+1.0%, <code>p = 0.834</code>)</td>
+<td style="text-align:center">12 → <strong>6</strong></td>
+<td style="text-align:center"><strong>18/18 · 18/18</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Neon Low · Shell-Heavy (3)</strong></td>
+<td style="text-align:center">15,714 → <strong>10,860 (-30.9%)</strong></td>
+<td style="text-align:center"><strong>-11.1%</strong> / <strong>-8.1%</strong></td>
+<td style="text-align:center">7 → <strong>6</strong></td>
+<td style="text-align:center">59.0s → <strong>49.8s (-15.6%)</strong></td>
+<td style="text-align:center">6 → <strong>4</strong></td>
+<td style="text-align:center">9/9 · 9/9</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Neon Low · Mixed Coding (3)</strong></td>
+<td style="text-align:center">14,153 → 16,240 (+14.7%)</td>
+<td style="text-align:center">+1.6% / +2.4%</td>
+<td style="text-align:center">8 → <strong>8</strong></td>
+<td style="text-align:center">65.2s → <strong>63.6s (-2.5%)</strong></td>
+<td style="text-align:center">0 → <strong>0</strong></td>
+<td style="text-align:center">9/9 · 9/9</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Neon Low · Overall (6)</strong></td>
+<td style="text-align:center">29,867 → <strong>27,100 (-9.3%)</strong></td>
+<td style="text-align:center">-4.6% (<code>p = 0.834</code>) / -2.8% (<code>p = 0.834</code>)</td>
+<td style="text-align:center">15 → <strong>14</strong></td>
+<td style="text-align:center">124.2s → <strong>113.3s (-8.7%, <code>p = 0.094</code>)</strong></td>
+<td style="text-align:center">6 → <strong>4</strong></td>
+<td style="text-align:center"><strong>18/18 · 18/18</strong></td>
+</tr>
+</tbody></table></div>
+<ul>
+<li><a id="b2"></a><strong>[B2] Additional details:</strong> Both runs used <code>tkr 1.33.0+dev (e60de32)</code> (<code>PreToolUse</code> + <code>PostToolUse</code>). Inspecting step output files on <code>git_cargo_triage</code> (<code>11,036 B</code>) and <code>repo_search_and_clippy</code> (<code>10,245 B</code>, where <code>HEAD~1 = f575856</code> is a large branch commit) showed Antigravity truncating <code>run_command</code> output around <code>~10 KB</code> — slightly below <code>DiffTransformer</code>'s <code>11,264 B</code> budget. <code>mixed_registry_audit</code> (<code>+6.2%</code> Neon High / <code>+6.5%</code> Neon Low) had <code>0</code> <code>tkr</code> hooks fired in all runs, reflecting stochastic read/output variance. Neon Low finished <code>git_cargo_triage</code> in 2 turns on <code>raw</code> (Neon High took 3), so there was one fewer turn to save. Full logs: <a href="https://github.com/devxdh/tokrim/blob/main/reports/agents/AGY_GEMINI_NEON_HIGH_TEST.md" rel="noopener"><code>AGY_GEMINI_NEON_HIGH_TEST.md</code></a> · <a href="https://github.com/devxdh/tokrim/blob/main/reports/agents/AGY_GEMINI_NEON_LOW_TEST.md" rel="noopener"><code>AGY_GEMINI_NEON_LOW_TEST.md</code></a>.</li>
+</ul>
+<h3 id="appendix-c">Appendix C — Separate API &amp; Byte-Cut Benchmarks</h3>
+<ul>
+<li><strong>[C1] <code>raw</code> vs <code>rtk 1.4.0</code> vs <code>tkr 1.33.0</code> (<a href="https://github.com/devxdh/tokrim/blob/main/reports/agent_eval.md" rel="noopener"><code>agent_eval.md</code></a>):</strong> 14 tasks (<code>runs = 1</code>, single run per mode), <code>gemini-3.1-flash-lite-preview</code> (<code>temp = 0.0</code>), 24 KB cap + simulated <code>PostToolUse &gt;= 4 KB</code>.<ul><li><code>raw</code>: <code>227,167</code> tok · median <code>$0.00175</code> · 43 turns · 13 cut-offs · <code>32/35</code> facts.</li><li><code>rtk 1.4.0</code>: <code>342,276</code> tok · median <strong><code>$0.00164</code></strong> · 60 turns · 12 cut-offs · <code>32/35</code> facts. <em>(Why total tokens rose while median USD dipped slightly: 3 outlier tasks blew up <code>rtk</code>'s turns and tokens — <code>curl_wget_web_api</code> 153k tok, <code>gh_pr_workflow</code> 36.5k, <code>glab_public_repo</code> 30.5k — while on the remaining 9/14 smaller tasks <code>rtk</code> beat <code>raw</code>, including <code>dedup_repeat_loop</code>, <code>cargo_workspace_ops</code>, <code>mixed_diff_review</code>, <code>mixed_symbol_trace</code>, and <code>mixed_script_debug</code>.)</em></li><li><code>tkr 1.33.0</code>: <strong><code>112,349</code> tok</strong> · median <strong><code>$0.00067</code></strong> (<code>p = 0.0011</code>) · 43 turns · <strong>0 cut-offs</strong> · <code>32/35</code> facts. <em>(Simulated <code>PostToolUse</code> on <code>&gt;= 4 KB</code> Bash output explains why Mixed Coding saved 24.2% here vs flat on live Antigravity.)</em></li></ul></li>
+<li><strong>[C2] <code>prompt_only</code> vs <code>tkr</code> (<a href="https://github.com/devxdh/tokrim/blob/main/reports/prompt_vs_tkr.md" rel="noopener"><code>prompt_vs_tkr.md</code></a>):</strong> 12 unconstrained tasks (<code>runs = 1</code>, single run per mode — where <code>prompt_only</code> instructs the model to write its own <code>--jq</code>/<code>grep</code>/<code>head</code> filters), <code>gemini-3.1-flash-lite-preview</code>, Sonnet 4 ref rates <code>$3 / $3.75 / $0.30 / $15</code>. <code>raw</code> <code>$0.3600</code> (69 turns, <code>29/33</code>) → <code>prompt_only</code> <code>$0.2903</code> (<code>-19.3%</code>, 65 turns, <code>30/33</code>) → <code>tkr</code> <strong><code>$0.1457</code></strong> (<code>-59.5%</code>, 67 turns, <code>30/33</code>, <code>p = 0.0145</code> vs <code>raw</code>). Head-to-head vs <code>prompt_only</code>: <code>tkr</code> won <strong>7 tasks</strong>, <code>prompt_only</code> won <strong>5</strong> (<code>gh_ci_release_audit</code>, <code>web_docs_api</code>, <code>unknown_json_needle</code>, <code>git_history_review</code>, and <code>holdout_mixed_script_safety</code>), <strong>0 ties</strong> (<code>p = 0.1698</code>).</li>
+<li><strong>[C3] Next-action check (<a href="https://github.com/devxdh/tokrim/blob/main/reports/nap_eval.md" rel="noopener"><code>nap_eval.md</code></a>):</strong> <strong>20/20 (100%)</strong> identical next actions at <code>temperature = 0.0</code>, prompt tokens <code>18,729 → 8,269</code> (<strong>55.8%</strong> fewer).</li>
+<li><a id="c4"></a><strong>[C4] Direct byte-cut suites (not API bills):</strong><ul><li>37-command Opus 5.5 matrix (<a href="https://github.com/devxdh/tokrim/blob/main/reports/agents/AGY_CLAUDE_OPUS_TEST.md" rel="noopener"><code>AGY_CLAUDE_OPUS_TEST.md</code></a>): <code>rtk 1.4.0</code> <strong>58.5%</strong> vs <code>tkr 1.22.0</code> <strong>87.8%</strong> (smaller on 26/37 commands).</li><li>83-command suite (<code>scripts/bench/results/*.json</code>, <a href="https://github.com/devxdh/tokrim/blob/main/REPORT.md" rel="noopener"><code>REPORT.md</code></a>): <code>raw</code> <code>3,170,240 B</code> → <code>rtk</code> <code>3,019,426 B</code> (<strong>4.8%</strong>) vs <code>tkr</code> <code>289,300 B</code> (<strong>90.9%</strong>). Selected examples: <code>gh run view --log</code> <code>233,466 B → 20,652 B</code>, <code>gh api</code> PR <code>25,098 B → 5,396 B</code>, <code>curl</code> GitHub HTML <code>380,429 B → 20,653 B</code>. <em>Fairness caveats:</em> (1) includes tools <code>rtk</code> doesn't target (<code>curl</code>/<code>wget</code> 0.0% vs 95.1%, <code>kubectl</code> 0.7% vs 79.7%); overlapping tools are closer (<code>go</code> 76.6% vs 80.7%, <code>cpp</code> 91.0% vs 95.9%, <code>fs</code> 77.5% vs 82.7%). (2) In <code>gh.json</code>, <code>gh_pr_view_comments</code> exited <code>1</code> under <code>rtk</code> (<code>rtk_bytes = 0</code>), inflating <code>rtk</code>'s <code>gh</code> cut from <code>1.0%</code> to <code>3.3%</code>.</li></ul></li>
+</ul>
+<h3 id="appendix-d">Appendix D — Statistics &amp; Methodology Notes</h3>
+<ul>
+<li><a id="d1"></a><strong>[D1] Late-2026 prompt-cache pricing:</strong> Anthropic <code>1.25×</code> (5-min) / <code>2.0×</code> (1-hr) cache writes, <code>~0.10×</code> reads; OpenAI free automatic writes, <code>0.10×–0.50×</code> reads; Gemini <code>75–95%</code> read discount (with hourly storage fees for explicit caches).</li>
+<li><a id="d2"></a><strong>[D2] <code>p</code>-values &amp; statistical power:</strong> A <code>p</code>-value (e.g., <code>p = 0.004</code>) asks: <em>"If this tool actually had zero effect, how often would random chance produce a shift this big?"</em> Lower means stronger evidence (researchers commonly treat <code>&lt; 0.05</code> as significant). Paired token/cost/time comparisons use the Wilcoxon signed-rank test (a rank-based paired check that resists outliers) on per-task <code>k = 3</code> medians; pass/fail accuracy uses exact two-tailed sign tests. With only 6 tasks (<code>n = 3</code>/bucket), it is hard for <em>any</em> real effect to clear <code>p &lt; 0.05</code> — Neon High stayed above <code>p = 0.05</code> across all three metrics (<code>p = 0.834</code> USD, <code>p = 0.675</code> post-tool fresh input, <code>p = 0.834</code> wall time); Neon Low reached <code>p = 0.094</code> on wall time (<code>p = 0.834</code> USD).</li>
+<li><a id="d3"></a><strong>[D3] Version gap:</strong> JetBrains tested <code>rtk v0.43.0</code> (July 2026); <code>rtk-ai/rtk</code> released <code>v1.4.0</code> on December 16, 2026 (used in [C1] and [C4]). Do not assume <code>v1.4.0</code> behaves identically to <code>v0.43.0</code> on SkillsBench or Terminal-Bench 2.1.</li>
+</ul>
+<h3>Primary Sources</h3>
+<ul>
+<li><a id="src-1"></a><strong>[1]</strong> Denis Shiryaev, JetBrains Blog (Part 2, July 20, 2026): <a href="https://blog.jetbrains.com/ai/2026/07/rtk-claude-code-token-savings/" rel="noopener"><em>Does "rtk" skill really cut agent tokens by 60–90%? We tested it.</em></a></li>
+<li><a id="src-2"></a><strong>[2]</strong> Bartosz Kotrys &amp; Jacek Migdal, Quesma Blog (September 11, 2026): <a href="https://quesma.com/blog/does-rtk-make-ai-coding-cheaper/" rel="noopener"><em>RTK reports huge token savings, but our cost benchmarks disagree.</em></a></li>
+<li><a id="src-3"></a><strong>[3]</strong> JetBrains Blog (Part 1, July 2026): <a href="https://blog.jetbrains.com/ai/2026/07/speak-to-ai-agents-like-cavemen-tosave-tokens/" rel="noopener"><em>Speaking to AI Agents like Cavemen Saves 65% of Tokens. We Test.</em></a></li>
+<li><a id="src-4"></a><strong>[4]</strong> Denis Shiryaev, JetBrains Blog (Part 3, July 28, 2026): <a href="https://blog.jetbrains.com/ai/2026/07/ponytail-skill-claude-tested/" rel="noopener"><em>Ponytail Skill for Claude Code: Does It Really Cut Agent Code by 54%?</em></a></li>
+<li><a id="src-5"></a><strong>[5]</strong> Sarel Weinberger &amp; Amir Hozez (PointFive, July 13, 2026; rev. Aug 12, 2026): <a href="https://arxiv.org/abs/2607.12161" rel="noopener"><em>Token Reduction Is Not Cost Reduction.</em></a> (<code>arXiv:2607.12161</code>)</li>
+<li><a id="src-6"></a><strong>[6]</strong> Luzhuo Chen &amp; Jiayu Shi (August 19, 2026): <a href="https://arxiv.org/abs/2609.22114" rel="noopener"><em>An Empirical Cost Attribution of Context-Compression Gateways in Multi-Turn Coding Agents.</em></a> (<code>arXiv:2609.22114</code>)</li>
+<li><a id="src-7"></a><strong>[7]</strong> Abhay Chaturvedi, Shreya Bhattacharya, Rashmika Gopalkrishnan &amp; Peter van der Putten (August 6, 2026): <a href="https://arxiv.org/abs/2609.26121" rel="noopener"><em>DTOC: Dynamic Tool Output Compression for Adaptive Context Management in AI Agents.</em></a> (<code>arXiv:2609.26121</code>)</li>
+<li><a id="src-8"></a><strong>[8]</strong> Haorui Chen, Yuancheng Zhu, Yitong Zhang &amp; Jia Li (July 3, 2026): <a href="https://arxiv.org/abs/2607.02911" rel="noopener"><em>CoACT: Action-Preserving Observation Compression for Coding Agents.</em></a> (<code>arXiv:2607.02911</code>)</li>
+</ul>
+    </article>
+    <footer>
+      <span>Dev Dhanadiya (<code>devxdh</code>) · December 26, 2026</span>
+      <span><a href="/">Home</a> · <a href="https://github.com/devxdh/tokrim" rel="noopener">tokrim on GitHub</a></span>
+    </footer>
+  </main>
+</body>
+</html>
