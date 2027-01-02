@@ -125,8 +125,9 @@
     <article>
 <header><a class="back" href="/">← devxdh</a><h1>CLI token savers after JetBrains and Quesma: what changed</h1>
 <p class="lede"><em>Independent 2026 benchmarks spent thousands of dollars checking whether terminal output compactors save money. Most found they do not, and a few tasks ended up costing more. Here is why shrinking command output rarely shrinks the bill, what went wrong in earlier tools, and what happened when I tested a smaller, shell-only design.</em></p>
-<p class="byline"><strong>Dev Dhanadiya (<a href="https://github.com/devxdh" rel="noopener"><code>devxdh</code></a>)</strong> · December 27, 2026</p></header>
+<p class="byline"><strong>Dev Dhanadiya (<a href="https://github.com/devxdh" rel="noopener"><code>devxdh</code></a>)</strong> · December 27, 2026 · <em>Updated January 2, 2027</em></p></header>
 <aside class="tldr"><strong>TL;DR:</strong> Command-line token savers often advertise <strong>60–90% savings</strong> by comparing full terminal output to shorter text. On real coding work, most file reads skip shell hooks, prompt caching already discounts re-reads by 50–95%, and one extra retry turn wipes out dozens of small cuts. In JetBrains' test of <code>rtk</code> on Claude Code, tasks cost <strong>+7.6% more</strong> at low effort and <strong>+0.1%</strong> at high effort <a href="#src-1" class="cite">[1]</a>. In Quesma's Terminal-Bench 2.1 runs (1,740 attempts), <code>rtk</code> raised average task cost by <strong>+17%</strong> on DeepSeek V4 Pro and <strong>+1%</strong> on Fable 5.0 <a href="#src-2" class="cite">[2]</a>.</aside>
+<p class="chart-note"><strong>January 2, 2027 update:</strong> I ran a larger, independent 3-way test (<code>raw</code> vs <code>rtk 1.4.0</code> vs <code>tkr</code>) on <code>rtk-ai/rtk</code> itself (<strong>216 live trials</strong> on the final build, <strong>540 total</strong> across iterations). It caught a real turn-tax bug in <code>tkr</code> first, then confirmed statistically significant cuts once fixed: <strong>-11.4%</strong> overall fresh input (<code>p = 0.0027</code>), <strong>-10.0%</strong> shell-heavy Gem USD (<code>p = 0.0108</code>), and <strong>0/72</strong> cut-offs (vs <code>14/72</code> on <code>rtk</code> and <code>27/72</code> on <code>raw</code>). Read the <a href="#jan-2027-update">January 2027 replication</a> below; the original December 27 run stays intact for reference.</p>
 <p>After walking through those studies and why output cuts miss the bill, I test a narrower, shell-only design in the second half of this report. On shell-heavy <code>gh</code>, <code>git</code>, <code>cargo</code>, and <code>curl</code> tasks on Antigravity (<code>agy 1.6.4</code>), estimated cost dropped <strong>11–20%</strong> (<strong>31–49%</strong> less fresh tool-output input), with no extra turns and matching accuracy (<code>36/36</code>), while mixed file-reading tasks stayed inside baseline variance (<strong>+1.6% to +2.6%</strong>) <a href="#appendix-c" class="cite">[C]</a>. The live sample is small (<code>n = 3</code> tasks per bucket on one harness), so treat the cost deltas as a direction, not a final verdict. Full methods, tables, scripts, and pinned source links are in the <a href="#appendix">Appendix</a>.</p>
 <hr>
 <h2>Why this looks like an easy win</h2>
@@ -480,6 +481,107 @@ ok: 210 passed, 0 failed</code></pre>
 </ul>
 <p>If independent <code>k = 3</code> runs across 20+ shell-heavy OSS and CI tasks on Claude Code or Codex show no cost drop or show extra turns, I will publish those numbers right alongside this post.</p>
 <hr>
+<h2 id="jan-2027-update">January 2, 2027 update: testing on someone else's codebase</h2>
+<p>The biggest fair criticism of the December run was obvious: I had tested <code>tokrim</code> on <code>tokrim</code>, with only three tasks per bucket and no live <code>rtk 1.4.0</code> arm. So I rebuilt the harness for a cleaner test: <strong>12 pre-registered tasks</strong> (6 shell-heavy, 6 mixed coding) against an independent production Rust workspace (<code>rtk-ai/rtk</code> pinned at commit <code>71ee8894</code>), running <strong><code>raw</code>, <code>rtk 1.4.0</code>, and <code>tkr</code> side by side in parallel</strong> inside isolated clones, with personal skills and rules cleared and arm order rotated each round (<code>k = 3</code>, 108 live trials per model on <code>agy 1.6.7</code>).</p>
+<p>The first run humbled <code>tkr</code> fast, and it was worth every minute.</p>
+<div class="table-wrap"><table><thead><tr>
+<th style="text-align:left">Pass (<code>agy 1.6.7</code>, 12 tasks × <code>k = 3</code>)</th>
+<th style="text-align:right">Turns (<code>raw</code> / <code>rtk</code> / <code>tkr</code>)</th>
+<th style="text-align:right">Post-tool fresh in (<code>tkr</code> vs <code>raw</code>)</th>
+<th style="text-align:right">Overall est. USD (Gem)</th>
+<th style="text-align:right">Cut-offs (36 runs)</th>
+<th style="text-align:right">Recalls</th>
+</tr></thead><tbody>
+<tr>
+<td style="text-align:left"><strong>High V1</strong> (unmodified <code>tkr 1.39.1</code>)</td>
+<td style="text-align:right">41 / 43 / <strong>46</strong></td>
+<td style="text-align:right">-8.2%</td>
+<td style="text-align:right">+3.9% (<code>rtk</code> +0.1%)</td>
+<td style="text-align:right">13 / 9 / <strong>0</strong></td>
+<td style="text-align:right">0 / 3 / <strong>7</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>High V2</strong> (after rule, JSON, Cargo fixes)</td>
+<td style="text-align:right">41 / 43 / <strong>41</strong></td>
+<td style="text-align:right">-4.3%</td>
+<td style="text-align:right">-2.2% (<code>rtk</code> +4.4%)</td>
+<td style="text-align:right">13 / 6 / <strong>0</strong></td>
+<td style="text-align:right">0 / 2 / <strong>0</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>High V3</strong> (final Tracks 1–6)</td>
+<td style="text-align:right">43 / 41 / <strong>42</strong></td>
+<td style="text-align:right"><strong>-11.2%</strong> (<code>p=0.052</code>)</td>
+<td style="text-align:right">-2.4% (<code>rtk</code> -5.4%)</td>
+<td style="text-align:right">15 / 10 / <strong>0</strong></td>
+<td style="text-align:right">0 / 4 / <strong>1</strong></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Low V2</strong> (final Tracks 1–6)</td>
+<td style="text-align:right">39 / 36 / <strong>37</strong></td>
+<td style="text-align:right"><strong>-11.6%</strong> (<code>p=0.007</code>)</td>
+<td style="text-align:right">-5.2% (<code>rtk</code> -7.0%)</td>
+<td style="text-align:right">12 / 4 / <strong>0</strong></td>
+<td style="text-align:right">0 / 0 / <strong>0</strong></td>
+</tr>
+</tbody></table></div>
+<p><strong>What the unmodified baseline caught:</strong> On High V1, <code>tkr</code> cut post-tool input by <code>-8.2%</code> and wiped out every host truncation (<code>13 → 0</code>), yet it still cost <strong>+3.9% more</strong> than <code>raw</code>. Reading the transcripts showed why: <code>tkr</code>'s own two-line rule told the model to search with <code>rg -n</code> first and read <code>&lt;= 150</code> lines, so a literal model split 139-line and 187-line files across extra turns (<code>+5</code> turns total). At the same time, Antigravity's <code>--max-bytes 9216</code> bypassed <code>tkr</code>'s 6 KB JSON cap (which only checked <code>&gt;= 12 KB</code>), and omitting exact <code>assets</code> counts and per-suite Cargo totals triggered <code>7</code> extra <code>.raw</code> recalls. A subtle installer bug also caused <code>hooks.json</code> to pick up an older <code>$PATH</code> binary during earlier runs.</p>
+<p>After fixing those bugs (scoping bounded reads strictly to <code>&gt;300</code>-line files, adding inline <code>_tkr_counts</code> and capping oversized JSON prose strings to <code>1.5 KB</code>, reporting per-suite Cargo counts and explicit <code>0 warnings, 0 errors</code> on clippy, compacting <code>gh pr view</code> headers to 2 lines, letting balanced <code>$(...)</code> skip only its own segment in chained commands, and fixing binary resolution in <code>hooks.json</code>), I ran <strong>216 fresh trials</strong> across both effort levels (High V3 + Low V2) <a href="#appendix-g" class="cite">[G]</a>.</p>
+<figure class="chart" role="img" aria-label="Pooled 216-trial live results on rtk-ai/rtk comparing raw, rtk 1.4.0, and tkr on shell-heavy cost and fresh input">
+  <div class="chart-title">Pooled live results on <code>rtk-ai/rtk</code> (<code>agy 1.6.7</code>, 216 trials: High V3 + Low V2) <span>· % vs. <code>raw</code> (left = less)</span></div>
+  <svg viewBox="0 0 740 222" width="100%" aria-hidden="true">
+    <g transform="translate(245,18)">
+      <g class="grid">
+        <line x1="25" y1="0" x2="25" y2="180"></line>
+        <line x1="125" y1="0" x2="125" y2="180"></line>
+        <line x1="225" y1="0" x2="225" y2="180"></line>
+        <line x1="325" y1="0" x2="325" y2="180"></line>
+      </g>
+      <line x1="325" y1="0" x2="325" y2="180" class="axis-zero"></line>
+      <g class="tick-label">
+        <text x="25" y="196" text-anchor="middle">-30%</text>
+        <text x="125" y="196" text-anchor="middle">-20%</text>
+        <text x="225" y="196" text-anchor="middle">-10%</text>
+        <text x="325" y="196" text-anchor="middle">0%</text>
+      </g>
+      <!-- Shell-Heavy fresh input -->
+      <rect x="114" y="8" width="211" height="17" rx="2" class="bar-neg"></rect>
+      <text x="332" y="21" text-anchor="start" class="bar-val neg">-21.1% (p=0.005)</text>
+      <rect x="200" y="30" width="125" height="17" rx="2" class="bar-raw"></rect>
+      <text x="332" y="43" text-anchor="start" class="bar-val muted">-12.5%</text>
+      <!-- Overall fresh input -->
+      <rect x="211" y="66" width="114" height="17" rx="2" class="bar-neg"></rect>
+      <text x="332" y="79" text-anchor="start" class="bar-val neg">-11.4% (p=0.003)</text>
+      <rect x="245" y="88" width="80" height="17" rx="2" class="bar-raw"></rect>
+      <text x="332" y="101" text-anchor="start" class="bar-val muted">-8.0%</text>
+      <!-- Shell-Heavy Gem USD -->
+      <rect x="225" y="124" width="100" height="17" rx="2" class="bar-neg"></rect>
+      <text x="332" y="137" text-anchor="start" class="bar-val neg">-10.0% (p=0.011)</text>
+      <rect x="240" y="146" width="85" height="17" rx="2" class="bar-raw"></rect>
+      <text x="332" y="159" text-anchor="start" class="bar-val muted">-8.5%</text>
+    </g>
+    <text x="0" y="39" class="bar-label strong">Shell-Heavy · fresh input</text>
+    <text x="0" y="55" class="sub-note">n = 12 task × effort medians</text>
+    <text x="0" y="97" class="bar-label strong">Overall · fresh input</text>
+    <text x="0" y="113" class="sub-note">n = 24 task × effort medians</text>
+    <text x="0" y="155" class="bar-label strong">Shell-Heavy · Gem ref USD</text>
+    <text x="0" y="171" class="sub-note">S5.6: -8.1% (p=0.005) vs -6.2%</text>
+    <text x="238" y="39" text-anchor="end" class="bar-tag tag-tkr">tkr</text>
+    <text x="238" y="61" text-anchor="end" class="bar-tag">rtk</text>
+    <text x="238" y="97" text-anchor="end" class="bar-tag tag-tkr">tkr</text>
+    <text x="238" y="119" text-anchor="end" class="bar-tag">rtk</text>
+    <text x="238" y="155" text-anchor="end" class="bar-tag tag-tkr">tkr</text>
+    <text x="238" y="177" text-anchor="end" class="bar-tag">rtk</text>
+  </svg>
+  <p class="chart-key">Color key: <span class="legend-chip chip-tkr"></span><code>tkr</code> (final build) &nbsp; <span class="legend-chip chip-raw"></span><code>rtk 1.4.0</code>. Truncations across all 72 runs/arm: <code>raw 27</code>, <code>rtk 14</code>, <code>tkr 0</code>. Accuracy: <code>raw 70/72</code>, <code>rtk 72/72</code>, <code>tkr 72/72</code>.</p>
+</figure>
+<p><strong>The honest takeaway from comparing both tools at full strength:</strong></p>
+<ul>
+<li><strong>Where <code>tkr</code> clearly won:</strong> Pooled across High V3 and Low V2 (216 trials), <code>tkr</code> cut overall fresh tool-output input <strong>-11.4%</strong> (<code>p = 0.0027</code>, 18/24 wins) and cut Shell-Heavy estimated cost <strong>-10.0% Gem</strong> (<code>p = 0.0108</code>, 9/12 wins) and <strong>-8.1% Sonnet 5.6</strong> (<code>p = 0.0054</code>, 11/12 wins). On Shell-Heavy work it also beat <code>rtk 1.4.0</code> on fresh input (<code>-9.8%</code>), Gem USD (<code>-1.7%</code>), S5.6 USD (<code>-2.0%</code>), recalls (<code>1</code> vs <code>4</code>), and host truncations (<strong><code>0</code> vs <code>13</code></strong>; <code>0/72</code> across all runs, with <code>72/72</code> pass vs <code>raw</code>'s <code>70/72</code>).</li>
+<li><strong>Where <code>rtk 1.4.0</code> genuinely impressed:</strong> <code>rtk 1.4.0</code> is much better than the older <code>v0.43.0</code> JetBrains tested in July 2026. On overall USD across both passes, <code>rtk</code> edged <code>tkr</code> (<code>-5.4%</code> vs <code>-2.4%</code> on High V3; <code>-7.0%</code> vs <code>-5.2%</code> on Low V2) because it drew fewer thinking tokens on Mixed Coding tasks in this pair of runs (in the earlier High V2 pass, <code>tkr</code> beat <code>rtk</code> <code>6/0</code> on Mixed Coding at <code>-9.5%</code>, <code>p = 0.0312</code>). So treat the Mixed Coding delta between them as noisy, not settled.</li>
+<li><strong>What still has not changed:</strong> This is still one harness (<code>agy 1.6.7</code>, <code>~10 KB</code> cutoff). On plain file-reading work, neither tool moves the bill much. Independent runs on Claude Code and Codex (<code>~24 KB</code> cutoff) are still the missing piece.</li>
+</ul>
+<hr>
 <h2>What to do, with or without a compactor</h2>
 <p>Three rules hold across every study here:</p>
 <ol>
@@ -631,6 +733,28 @@ ok: 210 passed, 0 failed</code></pre>
 <td style="text-align:left">Commit <a href="https://github.com/devxdh/tokrim/commit/afbe391e03dbd6bba9cf38ad227a13a5bccae82e" rel="noopener"><code>afbe391</code></a> (<code>fix(agy,diff): rescue prefixed truncation banners and cap diffs at 9kb (#188)</code>) · <a href="https://github.com/devxdh/tokrim/commit/cd8c7094011f086b408ec524743d83a6dc2c90b7" rel="noopener"><code>cd8c709</code></a> (<code>fix(bench): fix stale cargo test targets and refresh bench reports (#190)</code>) · <a href="https://github.com/devxdh/tokrim/commit/2f8cc368fafbcd46f0d4538ce873ec43a3a7ab07" rel="noopener"><code>2f8cc36</code></a> (<code>fix(bench): refresh remaining 7 tool groups on rtk 1.4.0</code>)</td>
 </tr>
 </tbody></table></div>
+<h3 id="appendix-g">Appendix G — January 2, 2027 Independent 3-Way Replication (<code>rtk-ai/rtk</code> @ <code>71ee8894</code>)</h3>
+<div class="table-wrap"><table><thead><tr>
+<th style="text-align:left">Artifact</th>
+<th style="text-align:left">Details</th>
+</tr></thead><tbody>
+<tr>
+<td style="text-align:left"><strong>Commit &amp; Suite</strong></td>
+<td style="text-align:left"><a href="https://github.com/devxdh/tokrim/commit/b6a6073" rel="noopener"><code>b6a6073</code></a> (<code>feat/canonical-agent-benchmark</code>) · <a href="https://github.com/devxdh/tokrim/blob/b6a6073/scripts/bench/tasks_rtk.json" rel="noopener"><code>tasks_rtk.json</code></a> · <a href="https://github.com/devxdh/tokrim/blob/b6a6073/scripts/bench/live_harness_bench.py" rel="noopener"><code>live_harness_bench.py</code></a></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Final Build Reports</strong></td>
+<td style="text-align:left"><a href="https://github.com/devxdh/tokrim/blob/b6a6073/reports/agents/AGY_GEMINI_HELIUM_HIGH_RTK_REPO_V3_TEST.md" rel="noopener"><code>Helium High V3</code></a> (<a href="https://github.com/devxdh/tokrim/blob/b6a6073/reports/agents/AGY_GEMINI_HELIUM_HIGH_RTK_REPO_V3_LOG.md" rel="noopener">log</a>) · <a href="https://github.com/devxdh/tokrim/blob/b6a6073/reports/agents/AGY_GEMINI_HELIUM_LOW_RTK_REPO_V2_TEST.md" rel="noopener"><code>Helium Low V2</code></a> (<a href="https://github.com/devxdh/tokrim/blob/b6a6073/reports/agents/AGY_GEMINI_HELIUM_LOW_RTK_REPO_V2_LOG.md" rel="noopener">log</a>)</td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Baseline &amp; Intermediate</strong></td>
+<td style="text-align:left"><a href="https://github.com/devxdh/tokrim/blob/b6a6073/reports/agents/AGY_GEMINI_HELIUM_HIGH_RTK_REPO_TEST.md" rel="noopener"><code>High V1 baseline</code></a> · <a href="https://github.com/devxdh/tokrim/blob/b6a6073/reports/agents/AGY_GEMINI_HELIUM_HIGH_RTK_REPO_V2_TEST.md" rel="noopener"><code>High V2</code></a> · <a href="https://github.com/devxdh/tokrim/blob/b6a6073/reports/agents/AGY_GEMINI_HELIUM_LOW_RTK_REPO_TEST.md" rel="noopener"><code>Low V1</code></a></td>
+</tr>
+<tr>
+<td style="text-align:left"><strong>Raw JSONL Datasets</strong></td>
+<td style="text-align:left"><a href="https://github.com/devxdh/tokrim/tree/b6a6073/scripts/bench/results/live" rel="noopener"><code>scripts/bench/results/live/</code></a> (5 passes × 108 trials = 540 live trials)</td>
+</tr>
+</tbody></table></div>
 <h3>Primary Sources</h3>
 <ul>
 <li><a id="src-1"></a><strong>[1]</strong> Denis Shiryaev, JetBrains Blog (Part 2, July 20, 2026): <a href="https://blog.jetbrains.com/ai/2026/07/rtk-claude-code-token-savings/" rel="noopener"><em>Does "rtk" skill really cut agent tokens by 60–90%? We tested it.</em></a></li>
@@ -642,7 +766,7 @@ ok: 210 passed, 0 failed</code></pre>
 </ul>
     </article>
     <footer>
-      <span>Dev Dhanadiya (<a href="https://github.com/devxdh" rel="noopener"><code>devxdh</code></a>) · December 27, 2026</span>
+      <span>Dev Dhanadiya (<a href="https://github.com/devxdh" rel="noopener"><code>devxdh</code></a>) · December 27, 2026 (updated January 2, 2027)</span>
       <span><a href="/">Home</a> · <a href="https://github.com/devxdh/tokrim" rel="noopener">tokrim on GitHub</a></span>
     </footer>
   </main>
